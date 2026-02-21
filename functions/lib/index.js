@@ -1,0 +1,10 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.bookingRemindersJob = exports.api = void 0;
+const https_1 = require("firebase-functions/v2/https");
+const v2_1 = require("firebase-functions/v2");
+const app_1 = require("./app");
+const booking_reminders_scheduler_1 = require("./modules/bookings/booking-reminders.scheduler");
+Object.defineProperty(exports, "bookingRemindersJob", { enumerable: true, get: function () { return booking_reminders_scheduler_1.bookingRemindersJob; } });
+(0, v2_1.setGlobalOptions)({ region: "southamerica-west1", maxInstances: 10 });
+exports.api = (0, https_1.onRequest)({ invoker: "public" }, app_1.app);

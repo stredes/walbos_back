@@ -1,0 +1,116 @@
+﻿openapi: 3.0.3
+info:
+  title: Walbos Booking API
+  version: 1.0.0
+  description: API para agendamiento web y asistido por Clawbot.
+servers:
+  - url: https://us-central1-<project-id>.cloudfunctions.net
+paths:
+  /api/services:
+    get:
+      summary: Lista de servicios disponibles
+      responses:
+        '200':
+          description: OK
+  /api/availability:
+    get:
+      summary: Disponibilidad por servicio y fecha
+      parameters:
+        - in: query
+          name: serviceId
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: date
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: OK
+  /api/bookings/hold:
+    post:
+      summary: Bloquea temporalmente un horario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HoldRequest'
+      responses:
+        '201':
+          description: Slot bloqueado
+  /api/bookings/confirm:
+    post:
+      summary: Confirma reserva y genera ICS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmRequest'
+      responses:
+        '201':
+          description: Reserva creada
+  /api/bookings/{bookingId}/ics:
+    get:
+      summary: Descarga archivo ICS de la cita
+      parameters:
+        - in: path
+          name: bookingId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Archivo calendar/ics
+  /api/clawbot/webhook:
+    post:
+      summary: Entrada de eventos WhatsApp Clawbot
+      responses:
+        '200':
+          description: Evento recibido
+components:
+  schemas:
+    HoldRequest:
+      type: object
+      required: [serviceId, startAt, timezone]
+      properties:
+        serviceId:
+          type: string
+        staffId:
+          type: string
+          nullable: true
+        startAt:
+          type: string
+          format: date-time
+        timezone:
+          type: string
+          example: America/Santiago
+    ConfirmRequest:
+      type: object
+      required: [serviceId, startAt, timezone, customer]
+      properties:
+        serviceId:
+          type: string
+        staffId:
+          type: string
+          nullable: true
+        startAt:
+          type: string
+          format: date-time
+        timezone:
+          type: string
+        customer:
+          type: object
+          required: [name, phone]
+          properties:
+            name:
+              type: string
+            phone:
+              type: string
+            email:
+              type: string
+              nullable: true
